@@ -1,0 +1,33 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
+<title>韻書查詢</title>
+<style>body{font-family:serif;max-width:800px;margin:2em auto;padding:0 1em}
+input{font-size:1.4em;width:6em}button{font-size:1.2em}
+table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #999;padding:.3em .8em}
+.same{line-height:1.9;word-break:break-all}</style></head><body>
+<h1>韻書查詢</h1>
+<p>晚翠軒詞韻・詞林正韻・佩文詩韻（平水韻）・中原音韻</p>
+<input id="q" placeholder="輸入字" autofocus>
+<button onclick="go()">查</button>
+<div id="out"></div>
+<script>
+async function go(){
+  const q=document.getElementById('q').value.trim(); if(!q)return;
+  const data=await (await fetch('/api/lookup?char='+encodeURIComponent(q))).json();
+  let h='';
+  for(const [ch,rows] of Object.entries(data)){
+    h+=`<h2>「${ch}」</h2>`;
+    if(!rows.length){h+='<p>四部韻書均未收</p>';continue;}
+    h+='<table><tr><th>韻書</th><th>部</th><th>聲</th><th>韻</th><th>注/反切</th></tr>';
+    for(const r of rows) h+=`<tr><td>${r.book}</td><td>${r.bu}</td><td>${r.tone}</td><td>【${r.rhyme}】</td><td>${r.note||''}</td></tr>`;
+    h+='</table>';
+    h+=`<button onclick="same('${ch}')">列同韻字（揀韻腳）</button><div id="same-${ch}"></div>`;
+  }
+  document.getElementById('out').innerHTML=h;
+}
+async function same(ch){
+  const groups=await (await fetch('/api/same?char='+encodeURIComponent(ch))).json();
+  document.getElementById('same-'+ch).innerHTML=groups.map(g=>
+    `<p><b>${g.book} ${g.bu} ${g.tone}</b></p><p class="same">${g.chars}</p>`).join('');
+}
+document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+</script></body></html>

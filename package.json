@@ -1,0 +1,1 @@
+{"name":"rhyme-lookup","version":"1.0.0","description":"韻書查詢 localhost app: 晚翠軒詞韻/詞林正韻/佩文詩韻/中原音韻","main":"server.js","scripts":{"start":"node server.js"},"license":"CC-BY-NC-SA-4.0"}
