@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>SearchRhyme 韻書・辭典・粵音查詢</title>
+<title>搜尋 韻書・辭典・粵音查詢</title>
 <style>body{font-family:system-ui,"Noto Sans TC",sans-serif;max-width:900px;margin:2em auto;padding:0 1em;line-height:1.6}
 input,button{font-size:1em;padding:.35em .6em}.card{border:1px solid #ccc;border-radius:8px;padding:1em;margin:1em 0}
 .big{font-size:2em}.muted{color:#666}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.25em .6em}
 footer{margin-top:3em;font-size:.85em;color:#555;border-top:1px solid #ccc;padding-top:1em}a{color:#06c}
 .res{cursor:pointer;padding:.2em}.res:hover{background:#f0f6ff}</style></head><body>
-<h1>SearchRhyme</h1><p class="muted">一頁查晒：國語辭典釋義・粵音・四部韻書平仄。平仄以韻書為準，唔由國語注音推導（國語無入聲）。</p>
+<h1>搜尋 韻書・辭典・粵音查詢</h1><p class="muted">一頁查晒：國語辭典釋義・粵音・四部韻書平仄。</p>
 <div class="card"><h2>查字詞</h2>
-<input id="q" size="20" placeholder="例：重 / 首相 / 相愛（簡體自動轉繁）">
+<input id="q" size="20" placeholder="例：重複 / 體重 / 首相 / 相愛（簡體自動轉繁）">
 <button onclick="lookup()">查</button><div id="out"></div></div>
 <div class="card"><h2>模式搜尋（教育部簡化符號）</h2>
 <input id="pq" size="30" placeholder="例：^一 $得　^八 ~3　一.子　十*八">
@@ -21,7 +21,7 @@ footer{margin-top:3em;font-size:.85em;color:#555;border-top:1px solid #ccc;paddi
 部首外筆畫 <input id="nstk" size="4" type="number">
 <button onclick="radical()">查</button><div id="rout"></div></div>
 <footer><h3>資料來源 / References</h3><ul>
-<li>辭典：<a href="https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/dict_reviseddict_download.html">教育部《重編國語辭典修訂本》</a>（CC BY-ND 3.0 TW，姓名標示：教育部；條目內容未經改作），JSON 轉換自 <a href="https://github.com/g0v/moedict-data">g0v/moedict-data</a></li>
+<li>辭典：<a href="https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/dict_reviseddict_download.html">教育部《重編國語辭典修訂本》</a>（CC BY-ND 3.0 TW），JSON 轉換自 <a href="https://github.com/g0v/moedict-data">g0v/moedict-data</a></li>
 <li>粵音：<a href="https://github.com/rime/rime-cantonese">rime-cantonese</a> 詞庫（CanCLID，CC BY 4.0）；查證可去中大<a href="https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/">《粵語審音配詞字庫》</a>（本站未使用其資料）</li>
 <li>韻書：晚翠軒詞韻・詞林正韻・佩文詩韻・中原音韻，文字源自 <a href="https://github.com/hantang/rhyme">hantang/rhyme</a>（經 <a href="https://github.com/vbuyit-ada/rhyme">vbuyit-ada/rhyme</a> fork），CC-BY-NC-SA-4.0；韻書原文屬公有領域</li>
 <li>簡轉繁對照：<a href="https://github.com/BYVoid/OpenCC">OpenCC</a> STCharacters（Apache-2.0）</li>
