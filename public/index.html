@@ -1,33 +1,58 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
-<title>韻書查詢</title>
-<style>body{font-family:serif;max-width:800px;margin:2em auto;padding:0 1em}
-input{font-size:1.4em;width:6em}button{font-size:1.2em}
-table{border-collapse:collapse;margin:1em 0}td,th{border:1px solid #999;padding:.3em .8em}
-.same{line-height:1.9;word-break:break-all}</style></head><body>
-<h1>韻書查詢</h1>
-<p>晚翠軒詞韻・詞林正韻・佩文詩韻（平水韻）・中原音韻</p>
-<input id="q" placeholder="輸入字" autofocus>
-<button onclick="go()">查</button>
-<div id="out"></div>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SearchRhyme 韻書・辭典・粵音查詢</title>
+<style>body{font-family:system-ui,"Noto Sans TC",sans-serif;max-width:900px;margin:2em auto;padding:0 1em;line-height:1.6}
+input,button{font-size:1em;padding:.35em .6em}.card{border:1px solid #ccc;border-radius:8px;padding:1em;margin:1em 0}
+.big{font-size:2em}.muted{color:#666}table{border-collapse:collapse}td,th{border:1px solid #ddd;padding:.25em .6em}
+footer{margin-top:3em;font-size:.85em;color:#555;border-top:1px solid #ccc;padding-top:1em}a{color:#06c}
+.res{cursor:pointer;padding:.2em}.res:hover{background:#f0f6ff}</style></head><body>
+<h1>SearchRhyme</h1><p class="muted">一頁查晒：國語辭典釋義・粵音・四部韻書平仄。平仄以韻書為準，唔由國語注音推導（國語無入聲）。</p>
+<div class="card"><h2>查字詞</h2>
+<input id="q" size="20" placeholder="例：重 / 首相 / 相愛（簡體自動轉繁）">
+<button onclick="lookup()">查</button><div id="out"></div></div>
+<div class="card"><h2>模式搜尋（教育部簡化符號）</h2>
+<input id="pq" size="30" placeholder="例：^一 $得　^八 ~3　一.子　十*八">
+<label><input type="checkbox" id="fp"> 尾字平聲</label>
+<button onclick="search(1)">搜尋</button>
+<p class="muted">^ 開頭　$ 結尾　. 任何一字　* 任何多字　~n 總字數　-排除　空格=同時符合　^3不=第三字係不　注音例 ㄑㄧ　聲調例 1234</p>
+<div id="pout"></div></div>
+<div class="card"><h2>部首筆畫</h2>
+部首 <input id="rad" size="4" placeholder="水"> 總筆畫 <input id="stk" size="4" type="number">
+部首外筆畫 <input id="nstk" size="4" type="number">
+<button onclick="radical()">查</button><div id="rout"></div></div>
+<footer><h3>資料來源 / References</h3><ul>
+<li>辭典：<a href="https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/dict_reviseddict_download.html">教育部《重編國語辭典修訂本》</a>（CC BY-ND 3.0 TW，姓名標示：教育部；條目內容未經改作），JSON 轉換自 <a href="https://github.com/g0v/moedict-data">g0v/moedict-data</a></li>
+<li>粵音：<a href="https://github.com/rime/rime-cantonese">rime-cantonese</a> 詞庫（CanCLID，CC BY 4.0）；查證可去中大<a href="https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/">《粵語審音配詞字庫》</a>（本站未使用其資料）</li>
+<li>韻書：晚翠軒詞韻・詞林正韻・佩文詩韻・中原音韻，文字源自 <a href="https://github.com/hantang/rhyme">hantang/rhyme</a>（經 <a href="https://github.com/vbuyit-ada/rhyme">vbuyit-ada/rhyme</a> fork），CC-BY-NC-SA-4.0；韻書原文屬公有領域</li>
+<li>簡轉繁對照：<a href="https://github.com/BYVoid/OpenCC">OpenCC</a> STCharacters（Apache-2.0）</li>
+</ul><p>限制：異體字暫未處理；簡轉繁有歧義（如里→裡/里、云→云/雲），轉換錯誤無可避免；生僻字有就顯示，冇就標明查無；資料不設更新機制。</p></footer>
 <script>
-async function go(){
-  const q=document.getElementById('q').value.trim(); if(!q)return;
-  const data=await (await fetch('/api/lookup?char='+encodeURIComponent(q))).json();
-  let h='';
-  for(const [ch,rows] of Object.entries(data)){
-    h+=`<h2>「${ch}」</h2>`;
-    if(!rows.length){h+='<p>四部韻書均未收</p>';continue;}
-    h+='<table><tr><th>韻書</th><th>部</th><th>聲</th><th>韻</th><th>注/反切</th></tr>';
-    for(const r of rows) h+=`<tr><td>${r.book}</td><td>${r.bu}</td><td>${r.tone}</td><td>【${r.rhyme}】</td><td>${r.note||''}</td></tr>`;
-    h+='</table>';
-    h+=`<button onclick="same('${ch}')">列同韻字（揀韻腳）</button><div id="same-${ch}"></div>`;
-  }
-  document.getElementById('out').innerHTML=h;
-}
-async function same(ch){
-  const groups=await (await fetch('/api/same?char='+encodeURIComponent(ch))).json();
-  document.getElementById('same-'+ch).innerHTML=groups.map(g=>
-    `<p><b>${g.book} ${g.bu} ${g.tone}</b></p><p class="same">${g.chars}</p>`).join('');
-}
-document.getElementById('q').addEventListener('keydown',e=>{if(e.key==='Enter')go();});
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function lookup(word){const q=word||$('q').value.trim();if(!q)return;$('q').value=q;
+const d=await(await fetch('/api/lookup?q='+encodeURIComponent(q))).json();let h='';
+if(d.converted)h+=`<p class="muted">簡轉繁：${esc(d.query)} → ${esc(d.converted)}</p>`;
+if(!d.found)h+=`<p>辭典查無「${esc(d.converted||d.query)}」。</p>`;
+else{const e=d.entry;h+=`<div class="big">${esc(e.t)}</div>`;
+if(e.r)h+=`<p>部首：${esc(e.r)}　總筆畫：${e.s}　部首外：${e.n}</p>`;
+for(const x of e.h){h+=`<p><b>${esc(x.b)}</b> ${esc(x.p)}</p><ol>`;
+for(const df of x.d)h+=`<li>${df.t?'【'+esc(df.t)+'】':''}${esc(df.d)}${(df.e||[]).map(s=>'<br>'+esc(s)).join('')}${(df.q||[]).map(s=>'<br>'+esc(s)).join('')}${(df.l||[]).map(s=>'<br>'+esc(s)).join('')}</li>`;
+h+='</ol>';}}
+if(d.cantonese.length)h+=`<p>粵音（詞）：${d.cantonese.map(esc).join(' / ')}</p>`;
+for(const c of d.chars){h+=`<h3>${esc(c.char)}${c.found?'':'（查無）'}</h3>`;
+if(c.cantonese.length)h+=`<p>粵音：${c.cantonese.map(esc).join(' / ')}　<a href="${c.cuhk}" target="_blank" rel="noopener">中大粵語審音配詞字庫查證</a></p>`;
+if(c.rhyme.length)h+='<table><tr><th>韻書</th><th>部</th><th>聲</th><th>韻</th><th>註</th></tr>'+c.rhyme.map(r=>`<tr><td>${esc(r.book)}</td><td>${esc(r.bu)}</td><td>${esc(r.tone)}</td><td>${esc(r.rhyme)}</td><td>${esc(r.note)}</td></tr>`).join('')+'</table>';
+else h+='<p class="muted">韻書查無此字。</p>';}
+$('out').innerHTML=h;}
+async function search(page){const q=$('pq').value.trim();if(!q)return;
+const d=await(await fetch('/api/search?q='+encodeURIComponent(q)+'&page='+page+($('fp').checked?'&finalPing=1':''))).json();
+let h=`<p>共 ${d.total} 條，第 ${d.page}/${d.pages} 頁</p>`;
+h+=d.results.map(r=>`<div class="res" onclick="lookup('${esc(r.title)}')"><b>${esc(r.title)}</b> ${esc(r.bopomofo.join(' / '))}${r.cantonese.length?' 粵：'+esc(r.cantonese.join(' / ')):''}${r.finalCharPing?'（尾字平聲）':''}<br><span class="muted">${esc(r.firstDef)}</span></div>`).join('');
+if(d.page>1)h+=`<button onclick="search(${d.page-1})">上一頁</button> `;
+if(d.page<d.pages)h+=`<button onclick="search(${d.page+1})">下一頁</button>`;
+$('pout').innerHTML=h;}
+async function radical(){const u='/api/radical?radical='+encodeURIComponent($('rad').value.trim())+($('stk').value?'&strokes='+$('stk').value:'')+($('nstk').value?'&nonRadical='+$('nstk').value:'');
+const d=await(await fetch(u)).json();
+$('rout').innerHTML=`<p>部首「${esc(d.radical)}」共 ${d.total} 字</p>`+d.results.map(r=>`<span class="res" title="${esc(r.bopomofo.join('/'))} 筆畫${r.strokes}" onclick="lookup('${esc(r.char)}')">${esc(r.char)}</span> `).join('');}
+$('q').addEventListener('keydown',e=>{if(e.key==='Enter')lookup()});
+$('pq').addEventListener('keydown',e=>{if(e.key==='Enter')search(1)});
 </script></body></html>

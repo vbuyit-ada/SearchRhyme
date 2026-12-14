@@ -1,49 +1,79 @@
-# SearchRhyme 韻書查詢
+# SearchRhyme 韻書・辭典・粵音查詢
 
-四部韻書結構化資料庫 + localhost 查詢 app。查一個字，一次列出佢喺每部韻書屬何部、何聲、何韻；多音字逐個列。
+一頁查晒：教育部《重編國語辭典修訂本》釋義/注音/拼音、粵語拼音（Jyutping）、
+四部韻書平仄。**平仄以韻書為準，絕不由國語注音/拼音推導**（國語無入聲，
+入聲字喺國語多變平聲）；多音字全部讀音列出，讀者自選。
 
-| 韻書 | 條數 | 說明 |
-|---|---|---|
-| 晚翠軒詞韻（陳祖耀校正） | 7,827 | 詞，19 部 |
-| 詞林正韻（戈載） | 12,962 | 詞，19 部，含反切 |
-| 佩文詩韻（平水韻） | 10,289 | 詩，106 韻 |
-| 中原音韻（周德清，張玉來校本） | 5,867 | 曲，19 部 |
-| 合計 | 36,945 | 多音字多行 |
+## 功能
 
-來源文字: github.com/vbuyit-ada/rhyme（fork of hantang/rhyme），程式解析（方法A），非 AI 逐字抄錄。與原書字數差異主要為去重。廣韻未加入。
+- 查字詞：釋義、例句、書證、部首筆畫、粵音、逐字四部韻書（部/聲/韻/反切），
+  附中大《粵語審音配詞字庫》查證連結
+- 模式搜尋（教育部簡化符號，唔用真 regex）：`^`開頭 `$`結尾 `.`任何一字
+  `*`任何多字 `~n`總字數 `-排除` 空格=AND `^3不`=第三字係不、注音搜尋、
+  聲調序列（如 `1234`）；結果分頁，可篩尾字平聲（韻腳）
+- 部首筆畫查詢；簡體輸入自動轉繁體先查
 
 ## 安裝 / Installation
 
-需要 Node.js 18 或以上（https://nodejs.org）。唔使 npm install，零依賴。
+需要 Node.js 18+（https://nodejs.org）。唔使 npm install，零依賴。
 
 ```bash
 git clone https://github.com/vbuyit-ada/SearchRhyme.git
 cd SearchRhyme
-node server.js
+node server.js        # http://localhost:3200
 ```
 
-然後瀏覽器開 http://localhost:3200 ，輸入字按「查」。
-改 port: `PORT=8080 node server.js`
+改 port：`PORT=8080 node server.js`
 
-## 檔案
+## 資料
 
-- `server.js` + `public/index.html` — localhost 查詢 app
-- `data/*.json` — 四部韻書分檔資料（server 啟動時合併）；`rhyme.json` 全檔版同 `rhyme.db` 因檔案大小未入 repo，可由 data 合併生成
-- `rhyme.db` — SQLite 版，table `rhyme(book, char, bu, tone, rhyme, note)`
-- `rhyme.py` — 命令行查詢: `python3 rhyme.py 重`；同韻字: `python3 rhyme.py --same 東 詞林正韻`
+| 資料 | 條數 | 來源 |
+|---|---|---|
+| 晚翠軒詞韻 | 7,827 | 見下 |
+| 詞林正韻（含反切） | 12,962 | 見下 |
+| 佩文詩韻（平水韻） | 10,289 | 見下 |
+| 中原音韻 | 5,867 | 見下 |
+| 重編國語辭典修訂本 | 161,194 | 教育部，經 g0v/moedict-data JSON 轉換 |
+| 粵音詞庫（字+詞） | 128,818 | rime-cantonese |
+| 簡轉繁對照 | 4,012 | OpenCC STCharacters（取第一對應） |
 
-## API
+辭典資料分檔 `data/dict/dict-*.json`（每檔 <1.2MB），粵音 `data/cantonese-*.json`，
+韻書 `data/*.json`，server 啟動時合併。重新下載/轉換：`python3 tools/fetch_data.py`。
+`rhyme.json` 全檔版同 `rhyme.db` 因大小未入 repo（`python3 build_db.py` 可重建 db）。
 
-- `GET /api/lookup?char=重` — 每部韻書嘅韻部
+## API（俾 LongTermMemAI 等程式用）
+
+- `GET /api/lookup?q=首相` — 辭典條目 + 粵音 + 逐字韻書（`?char=` 亦可）
+- `GET /api/search?q=^一%20$得&page=1&per=50&finalPing=1` — 模式搜尋，分頁
+- `GET /api/radical?radical=水&strokes=10` — 部首筆畫
 - `GET /api/same?char=東&book=詞林正韻` — 同韻字（揀韻腳）
 - `GET /api/meta` — 資料來源同條數
 
-## 俾 AI / LongTermMemAI 用
+事實由資料俾，模型照住答，唔好靠模型自己識韻。唔好放入 ChromaDB 向量檢索：
+查韻/查辭典係精確查詢，embedding 對單字/韻部唔可靠。
 
-事實由 DB 俾，模型照住答，唔好靠模型自己識韻。data/*.json 直接 require，
-查到結果注入 prompt。唔好放入 ChromaDB 向量檢索：查韻係精確查詢，
-embedding 對單字/韻部唔可靠。
+## 限制
+
+- 異體字暫未處理（查唔到就係查唔到，唔會自動轉異體）
+- 簡轉繁有歧義，轉換錯誤無可避免（如里→裡/里、云→云/雲，只取第一對應）
+- 生僻字：資料有就顯示，冇就標明查無
+- 資料不設更新機制（中文好少新增字）
+- 辭典內少數造字（PUA）條目以 `{[xxxx]}` 形式保留，模式搜尋會略過
+
+## 資料來源 / References（全部資源）
+
+- 辭典：[教育部《重編國語辭典修訂本》](https://language.moe.gov.tw/001/Upload/Files/site_content/M0001/respub/dict_reviseddict_download.html)
+  （CC BY-ND 3.0 TW，姓名標示：教育部；條目內容未經改作，只作格式轉換），
+  JSON 轉換自 [g0v/moedict-data](https://github.com/g0v/moedict-data)
+- 粵音：[rime-cantonese](https://github.com/rime/rime-cantonese) 詞庫
+  （CanCLID，CC BY 4.0）；查證連結：中大[《粵語審音配詞字庫》](https://humanum.arts.cuhk.edu.hk/Lexis/lexi-can/)
+  （本專案未使用其資料，授權申請中）
+- 韻書文字：[hantang/rhyme](https://github.com/hantang/rhyme)
+  （經 [vbuyit-ada/rhyme](https://github.com/vbuyit-ada/rhyme) fork），
+  CC-BY-NC-SA-4.0；韻書原文屬公有領域。廣韻未加入
+- 簡轉繁：[OpenCC](https://github.com/BYVoid/OpenCC) STCharacters（Apache-2.0）
 
 ## License
 
-整理資料跟隨來源 CC-BY-NC-SA-4.0，不得商用。韻書原文屬公有領域。
+程式碼自由使用；資料跟隨各來源授權（見上），韻書整理資料 CC-BY-NC-SA-4.0 不得商用，
+辭典條目 CC BY-ND 3.0 TW 不得改作。
