@@ -41,7 +41,11 @@ node server.js        # http://localhost:3200
 
 辭典資料分檔 `data/dict/dict-*.json`（每檔 <1.2MB），粵音 `data/cantonese-*.json`，
 韻書 `data/*.json`，server 啟動時合併。重新下載/轉換：`python3 tools/fetch_data.py`。
-`rhyme.json` 全檔版同 `rhyme.db` 因大小未入 repo（`python3 build_db.py` 可重建 db）。
+`rhyme.json` 全檔版同 `rhyme.db` 因大小未入 repo。命令行查韻（零依賴，
+Python 3 stdlib）：先 `python3 build_db.py` 由 `data/*.json` 重建 `rhyme.db`，
+再 `python3 rhyme.py 重` 查字、`python3 rhyme.py --same 東` 查同韻字
+（可加書名，如 `python3 rhyme.py --same 東 詞林正韻`；唔加書名會逐本書分開列，
+唔會將唔同韻書嘅同名部/聲合併）。
 
 ## API（俾 LongTermMemAI 等程式用）
 

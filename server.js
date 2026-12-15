@@ -37,7 +37,7 @@ function lookup(qRaw) {
 // MOE simplified search symbols: =exact ^start $end . any1 * any ~n length
 // -exclude, ^nX nth char, space=AND, bopomofo, tone digits 1234. No real regex.
 function toneSeq(b) {
-  return (b || '').split(/\s+/).filter(Boolean).map(s =>
+  return (b || '').split(/\s+/).filter(s => /[ㄅ-ㄩ]/.test(s)).map(s =>
     s.includes('ˊ') ? '2' : s.includes('ˇ') ? '3' : s.includes('ˋ') ? '4' : s.includes('˙') ? '5' : '1').join('');
 }
 function tokenMatch(tok, e) {
