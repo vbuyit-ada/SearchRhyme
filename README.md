@@ -1,5 +1,11 @@
 # SearchRhyme 韻書・辭典・粵音查詢
 
+![Platform](https://img.shields.io/badge/Platform-localhost-0078D6)
+![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
+![Dependencies](https://img.shields.io/badge/Dependencies-Zero-success)
+![Data](https://img.shields.io/badge/Rhyme%20Books-4%20%C2%B7%2036%2C945%20records-00A98F)
+![License](https://img.shields.io/github/license/vbuyit-ada/SearchRhyme)
+
 ![SearchRhyme 介面](docs/screenshot.png)
 
 一頁查晒：教育部《重編國語辭典修訂本》釋義/注音/拼音、粵語拼音（Jyutping）、
@@ -57,6 +63,30 @@ Python 3 stdlib）：先 `python3 build_db.py` 由 `data/*.json` 重建 `rhyme.d
 
 事實由資料俾，模型照住答，唔好靠模型自己識韻。唔好放入 ChromaDB 向量檢索：
 查韻/查辭典係精確查詢，embedding 對單字/韻部唔可靠。
+
+
+## 🔄 系統架構與運作流程 (Architecture & Workflow)
+
+```mermaid
+flowchart TD
+    A["🧑 查字 / 模式搜尋 / API 請求"] --> B["Node.js server (localhost:3200)<br/>零依賴"]
+    B --> C{"查詢類型"}
+    C -- 查字詞 --> D["教育部辭典 + 粵音<br/>釋義 / 注音 / Jyutping"]
+    C -- 查平仄韻部 --> E["四部韻書<br/>晚翠軒詞韻 / 詞林正韻 / 佩文詩韻 / 中原音韻"]
+    C -- 模式搜尋 --> F["簡化模式引擎<br/>^ $ . * ~n 排除 注音 聲調序列"]
+    C -- 部首筆畫 --> G["部首筆畫索引"]
+    D --> H["合併結果<br/>多音字全部列出"]
+    E --> H
+    F --> H
+    G --> H
+    H --> I["一頁顯示 / JSON API 回傳"]
+    I --> J["俾人查證，或俾 AI 照資料答<br/>唔靠模型自己識韻"]
+
+    style A fill:#e1f5fe,stroke:#0288d1
+    style E fill:#e8f5e9,stroke:#388e3c
+    style B fill:#fff3e0,stroke:#f57c00
+    style J fill:#f3e5f5,stroke:#7b1fa2
+```
 
 ## 限制
 
