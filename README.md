@@ -113,3 +113,7 @@ flowchart TD
 
 程式碼自由使用；資料跟隨各來源授權（見上），韻書整理資料 CC-BY-NC-SA-4.0 不得商用，
 辭典條目 CC BY-ND 3.0 TW 不得改作。
+
+## Acknowledgements
+
+Special thanks to Muse, our personal AI assistant, for its help in maintaining and improving this project — from researching and organizing information to editing documentation like this README. We appreciate Muse's thoughtful assistance and support.
